@@ -44,13 +44,34 @@ BEGIN
 END //
 DELIMITER ;
 
-CALL p_populate();
+-- CALL p_populate();
+-- 
+-- SELECT f_num_subordinates(1);
+-- CALL p_end_contract(1, '2026-12-31');
+-- 
+-- SELECT * FROM employees;
+-- SELECT f_num_subordinates(1);
+-- 
+-- CALL p_end_contract(4, '2026-12-31');
+-- CALL p_end_contract(99, '2026-12-31');
 
-SELECT f_num_subordinates(1);
-CALL p_end_contract(1, '2026-12-31');
+#Ejercicio 2 (Subir salarios)
 
-SELECT * FROM employees;
-SELECT f_num_subordinates(1);
+DELIMITER //
+CREATE OR REPLACE PROCEDURE p_raise_department_salaries(p_department_id INT, p_percentage DOUBLE)
+BEGIN 
+	IF NOT EXISTS(SELECT * FROM employees e WHERE e.department_id=p_department_id AND e.end_date IS NULL) THEN 
+		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='No se pueden aumentar salarios de departamentos sin empleados'
+	END IF;
+	
+	IF (p_percentage <=10 AND p_percentage >0) THEN 
+		UPDATE employees e
+		SET e.salary=e.salary + e.salary *(p_percentage/100)
+		WHERE e.department_id=p_department_id AND e.end_date IS NULL;
+	ELSE THEN
+		SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El porcentaje es erroneo';				
+END //
+DELIMITER ;		
+		
 
-CALL p_end_contract(4, '2026-12-31');
-CALL p_end_contract(99, '2026-12-31');
+
